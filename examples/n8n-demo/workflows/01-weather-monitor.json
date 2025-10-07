@@ -1,0 +1,288 @@
+{
+    "name": "Weather Monitor",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "0 * * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "cron-trigger",
+            "name": "Every Hour",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                240,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://api.openweathermap.org/data/2.5/weather",
+                "options": {
+                    "qs": {
+                        "q": "London",
+                        "appid": "{{ $env.OPENWEATHER_API_KEY || 'demo_key' }}",
+                        "units": "metric"
+                    }
+                }
+            },
+            "id": "weather-api",
+            "name": "Get Weather Data",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                460,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict"
+                    },
+                    "conditions": [
+                        {
+                            "id": "condition-1",
+                            "leftValue": "={{ $json.cod }}",
+                            "rightValue": 200,
+                            "operator": {
+                                "type": "number",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "check-response",
+            "name": "Check Response",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                680,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "weather_data",
+                "columns": "timestamp, city, temperature, humidity, pressure, description, wind_speed",
+                "values": "={{ $now() }}, {{ $json.name }}, {{ $json.main.temp }}, {{ $json.main.humidity }}, {{ $json.main.pressure }}, {{ $json.weather[0].description }}, {{ $json.wind.speed }}"
+            },
+            "id": "save-to-db",
+            "name": "Save to Database",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                900,
+                200
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "weather_metrics",
+                "columns": "timestamp, city, temperature, humidity, pressure, wind_speed",
+                "values": "={{ $now() }}, {{ $json.name }}, {{ $json.main.temp }}, {{ $json.main.humidity }}, {{ $json.main.pressure }}, {{ $json.wind.speed }}"
+            },
+            "id": "save-metrics",
+            "name": "Save Metrics",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                900,
+                400
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "n8n",
+                    "mode": "name"
+                },
+                "text": "Weather data collected successfully for {{ $json.name }}",
+                "otherOptions": {
+                    "attachments": [
+                        {
+                            "fields": [
+                                {
+                                    "title": "Temperature",
+                                    "value": "{{ $json.main.temp }}°C",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Humidity",
+                                    "value": "{{ $json.main.humidity }}%",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Pressure",
+                                    "value": "{{ $json.main.pressure }} hPa",
+                                    "short": true
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "id": "slack-notification",
+            "name": "Slack Notification",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.1,
+            "position": [
+                1120,
+                200
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "slack-credentials",
+                    "name": "Slack"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "n8n",
+                    "mode": "name"
+                },
+                "text": "Weather API Error: {{ $json.message || 'Unknown error' }}",
+                "otherOptions": {
+                    "attachments": [
+                        {
+                            "color": "danger",
+                            "fields": [
+                                {
+                                    "title": "Error Code",
+                                    "value": "{{ $json.cod }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Message",
+                                    "value": "{{ $json.message }}",
+                                    "short": true
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "id": "error-notification",
+            "name": "Error Notification",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.1,
+            "position": [
+                900,
+                500
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "slack-credentials",
+                    "name": "Slack"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Every Hour": {
+            "main": [
+                [
+                    {
+                        "node": "Get Weather Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get Weather Data": {
+            "main": [
+                [
+                    {
+                        "node": "Check Response",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check Response": {
+            "main": [
+                [
+                    {
+                        "node": "Save to Database",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Save Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Error Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save to Database": {
+            "main": [
+                [
+                    {
+                        "node": "Slack Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": true,
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "tags": [
+        {
+            "createdAt": "2024-01-01T00:00:00.000Z",
+            "updatedAt": "2024-01-01T00:00:00.000Z",
+            "id": "weather",
+            "name": "weather"
+        }
+    ],
+    "triggerCount": 1,
+    "updatedAt": "2024-01-01T00:00:00.000Z",
+    "versionId": "1"
+}

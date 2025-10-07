@@ -1,0 +1,112 @@
+## HTTP API Integration Configuration
+
+## All options defined here are available to all instances.
+#
+init_config:
+
+    ## @param service - string - optional
+    ## Attach the tag `service:<SERVICE>` to every metric, event, and service check emitted by this integration.
+    #
+    # service: <SERVICE>
+
+## Every instance is scheduled independently of the others.
+#
+instances:
+
+  -
+    ## @param url - string - required
+    ## The base URL of your API to monitor.
+    ##
+    ## Example: https://api.example.com
+    #
+    url: <URL>
+
+    ## @param auth_type - string - optional - default: api_key
+    ## Authentication type to use.
+    ##
+    ## Options: api_key, basic, oauth
+    #
+    # auth_type: api_key
+
+    ## @param api_key - string - optional
+    ## API key for authentication.
+    ##
+    ## Used when auth_type is 'api_key' or 'oauth'.
+    #
+    # api_key: <API_KEY>
+
+    ## @param username - string - optional
+    ## Username for basic authentication.
+    ##
+    ## Used when auth_type is 'basic' or 'oauth'.
+    #
+    # username: <USERNAME>
+
+    ## @param password - string - optional
+    ## Password for basic authentication.
+    ##
+    ## Used when auth_type is 'basic' or 'oauth'.
+    #
+    # password: <PASSWORD>
+
+    ## @param timeout - integer - optional - default: 10
+    ## Request timeout in seconds.
+    #
+    # timeout: 10
+
+    ## @param retry_count - integer - optional - default: 3
+    ## Number of retries for failed requests.
+    #
+    # retry_count: 3
+
+    ## @param retry_delay - integer - optional - default: 1
+    ## Delay between retries in seconds.
+    #
+    # retry_delay: 1
+
+    ## @param rate_limit - integer - optional - default: 100
+    ## Maximum requests per minute.
+    #
+    # rate_limit: 100
+
+    ## @param circuit_breaker_threshold - integer - optional - default: 5
+    ## Number of failures before opening circuit breaker.
+    #
+    # circuit_breaker_threshold: 5
+
+    ## @param circuit_breaker_timeout - integer - optional - default: 60
+    ## Timeout in seconds before resetting circuit breaker.
+    #
+    # circuit_breaker_timeout: 60
+
+    ## @param endpoints - list of strings - optional - default: ["/health", "/metrics"]
+    ## List of API endpoints to monitor.
+    ##
+    ## Each endpoint will be monitored for response time, status code, and success rate.
+    #
+    # endpoints:
+    #   - /health
+    #   - /metrics
+    #   - /api/v1/status
+
+    ## @param tags - list of strings - optional
+    ## A list of tags to attach to every metric and service check emitted by this instance.
+    #
+    # tags:
+    #   - <KEY_1>:<VALUE_1>
+    #   - <KEY_2>:<VALUE_2>
+
+    ## @param service - string - optional
+    ## Attach the tag `service:<SERVICE>` to every metric, event, and service check emitted by this integration.
+    #
+    # service: <SERVICE>
+
+    ## @param min_collection_interval - number - optional - default: 15
+    ## This changes the collection interval of the check.
+    #
+    # min_collection_interval: 15
+
+    ## @param empty_default_hostname - boolean - optional - default: false
+    ## This forces the check to send metrics with no hostname.
+    #
+    # empty_default_hostname: false

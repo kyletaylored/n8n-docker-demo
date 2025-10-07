@@ -1,0 +1,357 @@
+# n8n Integration Development & Demo Repository - .gitignore
+
+# ============================================================================
+# SECURITY - Never commit sensitive data
+# ============================================================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.env
+env.local
+.envrc
+
+# API keys and credentials
+**/credentials/*.json
+!**/credentials/demo-credentials.json
+**/credentials/*
+!**/credentials/.gitkeep
+*.key
+*.pem
+*.cert
+*.crt
+*.p12
+*.pfx
+secrets/
+secrets.yaml
+secrets.yml
+
+# SSH keys
+id_rsa
+id_dsa
+*.ppk
+
+# AWS credentials
+.aws/
+aws-credentials
+
+# Datadog API keys
+datadog.yaml
+datadog.yml
+dd-agent.conf
+
+# ============================================================================
+# n8n Demo Environment
+# ============================================================================
+
+# n8n data directories
+examples/n8n-demo/data/
+examples/n8n-demo/.n8n/
+**/data/postgres/
+**/data/mongodb/
+**/data/redis/
+**/data/elasticsearch/
+**/data/prometheus/
+**/data/grafana/
+
+# n8n backups
+**/backups/*.json
+!**/backups/.gitkeep
+
+# Docker volumes
+volumes/
+
+# ============================================================================
+# Docker
+# ============================================================================
+
+# Docker Compose override files (may contain secrets)
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Docker build cache
+.dockerignore.local
+
+# ============================================================================
+# Python / Datadog Integration Development
+# ============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache/
+.hypothesis/
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+.virtualenv
+*.venv
+
+# Datadog development
+.ddev/
+ddev.log
+*.whl
+
+# ============================================================================
+# IDEs and Editors
+# ============================================================================
+
+# VS Code
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+*.code-workspace
+
+# JetBrains IDEs (PyCharm, IntelliJ, etc.)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================================
+# Operating System Files
+# ============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================================
+# Logs and Temporary Files
+# ============================================================================
+
+# Log files
+*.log
+logs/
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# ============================================================================
+# Database Files
+# ============================================================================
+
+# SQLite
+*.sqlite
+*.sqlite3
+*.db
+
+# PostgreSQL
+*.sql.gz
+*.dump
+
+# MongoDB
+*.bson
+
+# ============================================================================
+# Build and Cache
+# ============================================================================
+
+# Node modules (if any JavaScript tooling)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Cache directories
+.cache/
+*.cache
+
+# ============================================================================
+# Documentation Build
+# ============================================================================
+
+# Sphinx documentation
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# MkDocs
+site/
+
+# ============================================================================
+# Testing and CI/CD
+# ============================================================================
+
+# Test output
+test-results/
+test-reports/
+.pytest_cache/
+
+# CI/CD local files
+.gitlab-ci-local/
+.github-local/
+
+# ============================================================================
+# Miscellaneous
+# ============================================================================
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Large files that shouldn't be committed
+*.iso
+*.dmg
+*.pkg
+
+# Local configuration overrides
+local.config
+*.local.yml
+*.local.yaml
+*.local.json
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath
+*.sage.py
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Rope
+.ropeproject
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre
+.pyre/
+
+# ============================================================================
+# Project-Specific Ignores
+# ============================================================================
+
+# Exclude example outputs
+examples/**/output/
+examples/**/results/
+
+# Exclude generated files
+**/generated/
+
+# Keep directory structure with .gitkeep files
+!**/.gitkeep

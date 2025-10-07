@@ -1,0 +1,253 @@
+{
+    "name": "News Aggregator",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "*/30 * * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "cron-trigger",
+            "name": "Every 30 Minutes",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                240,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://newsapi.org/v2/top-headlines",
+                "options": {
+                    "qs": {
+                        "country": "us",
+                        "apiKey": "{{ $env.NEWS_API_KEY || 'demo_key' }}",
+                        "pageSize": 20
+                    }
+                }
+            },
+            "id": "get-news",
+            "name": "Get News Headlines",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                460,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Process news articles\nconst articles = $input.first().json.articles || [];\nconst processedArticles = [];\n\nfor (const article of articles) {\n  // Extract key information\n  const processed = {\n    title: article.title,\n    description: article.description,\n    url: article.url,\n    publishedAt: article.publishedAt,\n    source: article.source.name,\n    author: article.author,\n    urlToImage: article.urlToImage,\n    // Generate some metrics\n    wordCount: article.title ? article.title.split(' ').length : 0,\n    hasImage: !!article.urlToImage,\n    isRecent: new Date(article.publishedAt) > new Date(Date.now() - 24 * 60 * 60 * 1000),\n    // Simple sentiment analysis (basic keyword matching)\n    sentiment: analyzeSentiment(article.title + ' ' + article.description)\n  };\n  \n  processedArticles.push(processed);\n}\n\nfunction analyzeSentiment(text) {\n  if (!text) return 'neutral';\n  \n  const positiveWords = ['good', 'great', 'excellent', 'positive', 'success', 'win', 'achievement'];\n  const negativeWords = ['bad', 'terrible', 'negative', 'failure', 'lose', 'problem', 'crisis'];\n  \n  const lowerText = text.toLowerCase();\n  const positiveCount = positiveWords.filter(word => lowerText.includes(word)).length;\n  const negativeCount = negativeWords.filter(word => lowerText.includes(word)).length;\n  \n  if (positiveCount > negativeCount) return 'positive';\n  if (negativeCount > positiveCount) return 'negative';\n  return 'neutral';\n}\n\nreturn processedArticles.map(article => ({ json: article }));"
+            },
+            "id": "process-articles",
+            "name": "Process Articles",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                680,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "news_articles",
+                "columns": "title, description, url, published_at, source, author, url_to_image, word_count, has_image, is_recent, sentiment",
+                "values": "={{ $json.title }}, {{ $json.description }}, {{ $json.url }}, {{ $json.publishedAt }}, {{ $json.source }}, {{ $json.author }}, {{ $json.urlToImage }}, {{ $json.wordCount }}, {{ $json.hasImage }}, {{ $json.isRecent }}, {{ $json.sentiment }}"
+            },
+            "id": "save-articles",
+            "name": "Save Articles",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                900,
+                200
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Aggregate news metrics\nconst articles = $input.all().map(item => item.json);\n\nconst metrics = {\n  totalArticles: articles.length,\n  recentArticles: articles.filter(a => a.isRecent).length,\n  articlesWithImages: articles.filter(a => a.hasImage).length,\n  averageWordCount: articles.reduce((sum, a) => sum + a.wordCount, 0) / articles.length,\n  sentimentDistribution: {\n    positive: articles.filter(a => a.sentiment === 'positive').length,\n    negative: articles.filter(a => a.sentiment === 'negative').length,\n    neutral: articles.filter(a => a.sentiment === 'neutral').length\n  },\n  sources: [...new Set(articles.map(a => a.source))],\n  timestamp: new Date().toISOString()\n};\n\nreturn { json: metrics };"
+            },
+            "id": "aggregate-metrics",
+            "name": "Aggregate Metrics",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                900,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "news_metrics",
+                "columns": "timestamp, total_articles, recent_articles, articles_with_images, average_word_count, positive_sentiment, negative_sentiment, neutral_sentiment, unique_sources",
+                "values": "={{ $json.timestamp }}, {{ $json.totalArticles }}, {{ $json.recentArticles }}, {{ $json.articlesWithImages }}, {{ $json.averageWordCount }}, {{ $json.sentimentDistribution.positive }}, {{ $json.sentimentDistribution.negative }}, {{ $json.sentimentDistribution.neutral }}, {{ $json.sources.length }}"
+            },
+            "id": "save-metrics",
+            "name": "Save Metrics",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                1120,
+                400
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "n8n",
+                    "mode": "name"
+                },
+                "text": "📰 News Aggregator Update",
+                "otherOptions": {
+                    "attachments": [
+                        {
+                            "color": "good",
+                            "fields": [
+                                {
+                                    "title": "Total Articles",
+                                    "value": "{{ $json.totalArticles }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Recent Articles",
+                                    "value": "{{ $json.recentArticles }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Articles with Images",
+                                    "value": "{{ $json.articlesWithImages }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Average Word Count",
+                                    "value": "{{ Math.round($json.averageWordCount) }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Sentiment Distribution",
+                                    "value": "😊 {{ $json.sentimentDistribution.positive }} | {{ $json.sentimentDistribution.neutral }} | {{ $json.sentimentDistribution.negative }}",
+                                    "short": false
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "id": "slack-notification",
+            "name": "Slack Notification",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.1,
+            "position": [
+                1340,
+                400
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "slack-credentials",
+                    "name": "Slack"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Every 30 Minutes": {
+            "main": [
+                [
+                    {
+                        "node": "Get News Headlines",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get News Headlines": {
+            "main": [
+                [
+                    {
+                        "node": "Process Articles",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Process Articles": {
+            "main": [
+                [
+                    {
+                        "node": "Save Articles",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Aggregate Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate Metrics": {
+            "main": [
+                [
+                    {
+                        "node": "Save Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save Metrics": {
+            "main": [
+                [
+                    {
+                        "node": "Slack Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": true,
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "tags": [
+        {
+            "createdAt": "2024-01-01T00:00:00.000Z",
+            "updatedAt": "2024-01-01T00:00:00.000Z",
+            "id": "news",
+            "name": "news"
+        }
+    ],
+    "triggerCount": 1,
+    "updatedAt": "2024-01-01T00:00:00.000Z",
+    "versionId": "1"
+}

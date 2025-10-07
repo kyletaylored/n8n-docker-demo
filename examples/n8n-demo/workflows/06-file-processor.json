@@ -1,0 +1,379 @@
+{
+    "name": "File Processor",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "0 */2 * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "cron-trigger",
+            "name": "Every 2 Hours",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                240,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://httpbin.org/json"
+            },
+            "id": "generate-sample-data",
+            "name": "Generate Sample Data",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                460,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Generate sample file data\nconst sampleData = $input.first().json;\nconst timestamp = new Date().toISOString();\n\n// Generate multiple file types\nconst files = [\n  {\n    filename: `data_${timestamp.replace(/[:.]/g, '-')}.json`,\n    content: JSON.stringify(sampleData, null, 2),\n    type: 'json',\n    size: JSON.stringify(sampleData, null, 2).length,\n    timestamp: timestamp\n  },\n  {\n    filename: `log_${timestamp.replace(/[:.]/g, '-')}.txt`,\n    content: `Log Entry: ${timestamp}\\nData: ${JSON.stringify(sampleData)}\\nStatus: OK`,\n    type: 'txt',\n    size: `Log Entry: ${timestamp}\\nData: ${JSON.stringify(sampleData)}\\nStatus: OK`.length,\n    timestamp: timestamp\n  },\n  {\n    filename: `metrics_${timestamp.replace(/[:.]/g, '-')}.csv`,\n    content: `timestamp,metric,value\\n${timestamp},cpu_usage,${Math.random() * 100}\\n${timestamp},memory_usage,${Math.random() * 100}\\n${timestamp},disk_usage,${Math.random() * 100}`,\n    type: 'csv',\n    size: `timestamp,metric,value\\n${timestamp},cpu_usage,${Math.random() * 100}\\n${timestamp},memory_usage,${Math.random() * 100}\\n${timestamp},disk_usage,${Math.random() * 100}`.length,\n    timestamp: timestamp\n  }\n];\n\nreturn files.map(file => ({ json: file }));"
+            },
+            "id": "create-sample-files",
+            "name": "Create Sample Files",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                680,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Process file data\nconst fileData = $input.first().json;\n\nconst processed = {\n  filename: fileData.filename,\n  type: fileData.type,\n  size: fileData.size,\n  timestamp: fileData.timestamp,\n  \n  // File analysis\n  isLarge: fileData.size > 1000,\n  isJson: fileData.type === 'json',\n  isText: fileData.type === 'txt',\n  isCsv: fileData.type === 'csv',\n  \n  // Content analysis\n  lineCount: fileData.content.split('\\n').length,\n  wordCount: fileData.content.split(' ').length,\n  charCount: fileData.content.length,\n  \n  // Metadata\n  processedAt: new Date().toISOString(),\n  processingTime: Math.random() * 1000, // Simulate processing time\n  status: 'processed'\n};\n\nreturn { json: processed };"
+            },
+            "id": "analyze-file",
+            "name": "Analyze File",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                900,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "file_metadata",
+                "columns": "filename, type, size, timestamp, is_large, is_json, is_text, is_csv, line_count, word_count, char_count, processed_at, processing_time, status",
+                "values": "={{ $json.filename }}, {{ $json.type }}, {{ $json.size }}, {{ $json.timestamp }}, {{ $json.isLarge }}, {{ $json.isJson }}, {{ $json.isText }}, {{ $json.isCsv }}, {{ $json.lineCount }}, {{ $json.wordCount }}, {{ $json.charCount }}, {{ $json.processedAt }}, {{ $json.processingTime }}, {{ $json.status }}"
+            },
+            "id": "save-file-metadata",
+            "name": "Save File Metadata",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                1120,
+                200
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Calculate file processing metrics\nconst fileData = $input.first().json;\n\nconst metrics = {\n  timestamp: fileData.timestamp,\n  fileType: fileData.type,\n  fileSize: fileData.size,\n  processingTime: fileData.processingTime,\n  isLarge: fileData.isLarge,\n  \n  // Performance metrics\n  throughput: fileData.size / fileData.processingTime, // bytes per ms\n  efficiency: fileData.processingTime / fileData.size, // ms per byte\n  \n  // Quality metrics\n  hasContent: fileData.charCount > 0,\n  isWellFormed: fileData.type === 'json' ? true : fileData.lineCount > 0,\n  \n  // Timestamps\n  processedAt: fileData.processedAt\n};\n\nreturn { json: metrics };"
+            },
+            "id": "calculate-metrics",
+            "name": "Calculate Metrics",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "table": "file_metrics",
+                "columns": "timestamp, file_type, file_size, processing_time, is_large, throughput, efficiency, has_content, is_well_formed, processed_at",
+                "values": "={{ $json.timestamp }}, {{ $json.fileType }}, {{ $json.fileSize }}, {{ $json.processingTime }}, {{ $json.isLarge }}, {{ $json.throughput }}, {{ $json.efficiency }}, {{ $json.hasContent }}, {{ $json.isWellFormed }}, {{ $json.processedAt }}"
+            },
+            "id": "save-metrics",
+            "name": "Save Metrics",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.4,
+            "position": [
+                1340,
+                400
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "postgres-credentials",
+                    "name": "PostgreSQL"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict"
+                    },
+                    "conditions": [
+                        {
+                            "id": "condition-1",
+                            "leftValue": "={{ $json.isLarge }}",
+                            "rightValue": true,
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "check-file-size",
+            "name": "Check File Size",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                1560,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "n8n",
+                    "mode": "name"
+                },
+                "text": "📁 File Processed Successfully",
+                "otherOptions": {
+                    "attachments": [
+                        {
+                            "color": "good",
+                            "fields": [
+                                {
+                                    "title": "Filename",
+                                    "value": "{{ $json.filename }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Type",
+                                    "value": "{{ $json.type }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Size",
+                                    "value": "{{ $json.size }} bytes",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Processing Time",
+                                    "value": "{{ $json.processingTime.toFixed(2) }}ms",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Lines",
+                                    "value": "{{ $json.lineCount }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Words",
+                                    "value": "{{ $json.wordCount }}",
+                                    "short": true
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "id": "success-notification",
+            "name": "Success Notification",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.1,
+            "position": [
+                1780,
+                200
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "slack-credentials",
+                    "name": "Slack"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "n8n",
+                    "mode": "name"
+                },
+                "text": "⚠️ Large File Processed",
+                "otherOptions": {
+                    "attachments": [
+                        {
+                            "color": "warning",
+                            "fields": [
+                                {
+                                    "title": "Filename",
+                                    "value": "{{ $json.filename }}",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Size",
+                                    "value": "{{ $json.size }} bytes",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Processing Time",
+                                    "value": "{{ $json.processingTime.toFixed(2) }}ms",
+                                    "short": true
+                                },
+                                {
+                                    "title": "Throughput",
+                                    "value": "{{ $json.throughput.toFixed(2) }} bytes/ms",
+                                    "short": true
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "id": "large-file-notification",
+            "name": "Large File Notification",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.1,
+            "position": [
+                1780,
+                600
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "slack-credentials",
+                    "name": "Slack"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Every 2 Hours": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Sample Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generate Sample Data": {
+            "main": [
+                [
+                    {
+                        "node": "Create Sample Files",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create Sample Files": {
+            "main": [
+                [
+                    {
+                        "node": "Analyze File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Analyze File": {
+            "main": [
+                [
+                    {
+                        "node": "Save File Metadata",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Calculate Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Calculate Metrics": {
+            "main": [
+                [
+                    {
+                        "node": "Save Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save Metrics": {
+            "main": [
+                [
+                    {
+                        "node": "Check File Size",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check File Size": {
+            "main": [
+                [
+                    {
+                        "node": "Success Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Large File Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": true,
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "tags": [
+        {
+            "createdAt": "2024-01-01T00:00:00.000Z",
+            "updatedAt": "2024-01-01T00:00:00.000Z",
+            "id": "file-processing",
+            "name": "file-processing"
+        }
+    ],
+    "triggerCount": 1,
+    "updatedAt": "2024-01-01T00:00:00.000Z",
+    "versionId": "1"
+}
