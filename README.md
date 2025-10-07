@@ -14,7 +14,7 @@ This repository serves two main purposes:
 ## Repository Structure
 
 ```
-development-guide/
+/
 ├── README.md                           # This file
 ├── CLAUDE.md                           # AI assistant development guide
 ├── getting-started/
