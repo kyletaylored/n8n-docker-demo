@@ -2,6 +2,8 @@
 
 This directory contains 6 production-ready n8n workflows that generate realistic data for Datadog integration testing, monitoring, and learning. All workflows are automatically imported and activated during setup.
 
+**Quick Navigation:** [Demo README](../README.md) | [Workflow Details](../DEMO_WORKFLOWS.md) | [Quick Start](../QUICK_START.md) | [Credentials](../CREDENTIALS_GUIDE.md) | [Back to Repository](../../../README.md)
+
 ## Purpose
 
 These workflows serve multiple purposes:

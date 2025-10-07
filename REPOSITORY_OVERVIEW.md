@@ -2,6 +2,8 @@
 
 This document provides a high-level overview of the n8n Integration Development & Demo Repository structure and contents.
 
+**Quick Navigation:** [Main README](README.md) | [Getting Started](getting-started/README.md) | [n8n Demo](examples/n8n-demo/README.md) | [Best Practices](documentation/best-practices.md) | [Security](SECURITY.md)
+
 ## Table of Contents
 
 - [Purpose](#purpose)

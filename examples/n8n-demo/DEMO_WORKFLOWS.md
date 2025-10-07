@@ -2,6 +2,8 @@
 
 This document provides a comprehensive overview of the 6 demo n8n workflows designed to generate realistic data for monitoring and integration testing.
 
+**Quick Navigation:** [Main Demo README](README.md) | [Quick Start](QUICK_START.md) | [Workflows Directory](workflows/README.md) | [Credentials Setup](CREDENTIALS_GUIDE.md) | [Back to Repository](../../README.md)
+
 ## Quick Start
 
 1. **Run the setup script:**

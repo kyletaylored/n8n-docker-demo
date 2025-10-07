@@ -2,6 +2,8 @@
 
 This guide will walk you through creating your first Datadog agent-based integration. This repository includes templates, examples, and a complete n8n demo environment for testing your integrations.
 
+**Quick Navigation:** [Main README](../README.md) | [n8n Demo](../examples/n8n-demo/README.md) | [Best Practices](../documentation/best-practices.md) | [HTTP API Example](../examples/http-api/) | [Templates](../templates/)
+
 ## Prerequisites
 
 - Python 3.8+

@@ -2,6 +2,8 @@
 
 This repository provides comprehensive resources for developing Datadog agent-based integrations, with a complete n8n demo environment for testing and development.
 
+**Quick Navigation:** [Getting Started](getting-started/README.md) | [n8n Demo](examples/n8n-demo/README.md) | [Best Practices](documentation/best-practices.md) | [Security](SECURITY.md) | [Full Overview](REPOSITORY_OVERVIEW.md)
+
 ## Repository Purpose
 
 This repository serves two main purposes:
@@ -60,7 +62,13 @@ This will start:
 
 **Access n8n:** http://localhost:5678
 
-📖 **Full Documentation:** [examples/n8n-demo/README.md](examples/n8n-demo/README.md)
+**Documentation:**
+
+- [Complete Demo Guide](examples/n8n-demo/README.md)
+- [Quick Start (5 min)](examples/n8n-demo/QUICK_START.md)
+- [Detailed Setup](examples/n8n-demo/SETUP_GUIDE.md)
+- [Credentials Management](examples/n8n-demo/CREDENTIALS_GUIDE.md)
+- [Demo Workflows](examples/n8n-demo/DEMO_WORKFLOWS.md)
 
 ### For Datadog Integration Development
 
@@ -77,7 +85,7 @@ ddev create my-integration
 cp -r templates/basic-integration my-integration
 ```
 
-📖 **Full Guide:** [getting-started/README.md](getting-started/README.md)
+**Full Guide:** [Getting Started with Datadog Integrations](getting-started/README.md)
 
 ## Documentation
 

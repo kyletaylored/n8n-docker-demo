@@ -2,6 +2,8 @@
 
 This document outlines security best practices for the n8n Integration Development & Demo Repository.
 
+**Quick Navigation:** [Main README](README.md) | [n8n Demo](examples/n8n-demo/README.md) | [Credentials Guide](examples/n8n-demo/CREDENTIALS_GUIDE.md) | [.gitignore](.gitignore)
+
 ## Table of Contents
 
 - [Environment Variables and Secrets](#environment-variables-and-secrets)

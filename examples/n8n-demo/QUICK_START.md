@@ -2,6 +2,8 @@
 
 Get your n8n demo environment up and running in minutes!
 
+**Quick Navigation:** [Main Demo README](README.md) | [Detailed Setup](SETUP_GUIDE.md) | [Credentials Guide](CREDENTIALS_GUIDE.md) | [Workflows](DEMO_WORKFLOWS.md) | [Back to Repository](../../README.md)
+
 ## Prerequisites
 
 - Docker and Docker Compose installed

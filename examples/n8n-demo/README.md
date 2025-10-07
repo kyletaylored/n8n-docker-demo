@@ -2,6 +2,8 @@
 
 A complete n8n workflow automation environment with monitoring, databases, and demo workflows. Perfect for testing Datadog integrations, learning n8n, or demonstrating workflow automation capabilities.
 
+**Quick Navigation:** [Quick Start](QUICK_START.md) | [Setup Guide](SETUP_GUIDE.md) | [Credentials](CREDENTIALS_GUIDE.md) | [Workflows](DEMO_WORKFLOWS.md) | [API Reference](API_REFERENCE.md) | [Back to Main](../../README.md)
+
 ## Purpose
 
 This demo environment serves multiple purposes:

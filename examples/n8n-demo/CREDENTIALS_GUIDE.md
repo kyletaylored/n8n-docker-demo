@@ -2,6 +2,8 @@
 
 This guide explains how to manage credentials in n8n using environment variables and automated credential creation.
 
+**Quick Navigation:** [Main Demo README](README.md) | [Quick Start](QUICK_START.md) | [Technical Solution](CREDENTIALS_SOLUTION.md) | [Security Best Practices](../../SECURITY.md) | [Back to Repository](../../README.md)
+
 ## Overview
 
 The demo environment supports two methods for managing credentials:

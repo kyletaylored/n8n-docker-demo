@@ -2,6 +2,8 @@
 
 This document explains how credentials are automatically created from environment variables in the n8n demo setup.
 
+**Quick Navigation:** [Main Demo README](README.md) | [User Guide](CREDENTIALS_GUIDE.md) | [Security](../../SECURITY.md) | [Setup Script](setup-demo.sh) | [Back to Repository](../../README.md)
+
 ## Problem Statement
 
 How can we use credentials stored in our `.env` file to create the credentials that need to be stored in n8n? For example, creating an `OPENWEATHER_API_KEY` credential to use as a query credential when calling the OpenWeather API.
