@@ -19,7 +19,7 @@ Part of the [n8n Integration Development Repository](../../README.md).
 
 - `env.example` - Environment variables template
 - `docker-compose.yml` - Docker Compose configuration with all services
-- `setup-demo.sh` - Automated setup script
+- `init-container/` - Automated initialization container
 - `README.md` - This documentation
 - `CREDENTIALS_GUIDE.md` - Comprehensive credentials management guide
 - `DEMO_WORKFLOWS.md` - Demo workflows documentation
@@ -30,30 +30,40 @@ Part of the [n8n Integration Development Repository](../../README.md).
 
 ### Automated Setup (Recommended)
 
-The easiest way to get started is using the automated setup script:
+The environment uses an **init container** for zero-configuration setup:
 
 ```bash
-# Make the script executable
-chmod +x setup-demo.sh
+# 1. Copy and configure environment variables
+cp env.example .env
 
-# Run the setup
-./setup-demo.sh
+# Edit .env and set required variables:
+# - N8N_API_KEY (generate a secure random string)
+# - N8N_OWNER_EMAIL and N8N_OWNER_PASSWORD
+# - Optional: OPENWEATHER_API_KEY, NEWS_API_KEY, SLACK_OAUTH_TOKEN
+
+# 2. Start the environment (init container runs automatically)
+docker compose up -d
+
+# 3. Monitor initialization progress
+docker compose logs -f n8n-init
+
+# 4. Access n8n when ready (~30 seconds)
+open http://localhost:5678
 ```
 
-This will:
+The **init container automatically**:
 
-- Create `.env` file from template
-- Start all services (n8n, PostgreSQL, Redis, MongoDB, etc.)
-- Create database tables
-- Create credentials from environment variables
-- Import 6 demo workflows
-- Activate all workflows automatically
+- Creates the owner user
+- Creates credentials from environment variables
+- Imports all 6 demo workflows
+- Patches workflows with API keys (e.g., adds OpenWeather API key as query parameter)
+- Activates all workflows
 
-Access n8n at: http://localhost:5678
+**See:** [Init Container Documentation](init-container/README.md)
 
 ### Manual Setup
 
-If you prefer manual control:
+If you prefer manual control or need to troubleshoot:
 
 1. Copy the environment file:
 
@@ -61,29 +71,18 @@ If you prefer manual control:
    cp env.example .env
    ```
 
-2. Edit `.env` file to add your API keys (optional):
+2. Edit `.env` and configure required variables
+
+3. Start only the core services (skip init container):
 
    ```bash
-   OPENWEATHER_API_KEY=your_key_here
-   NEWS_API_KEY=your_key_here
-   SLACK_BOT_OAUTH_TOKEN=xoxb-your-token-here
+   docker compose up -d postgres redis n8n
    ```
 
-3. Start the services:
+4. Run initialization manually:
 
    ```bash
-   docker compose up -d
-   ```
-
-4. Create credentials from environment variables:
-
-   ```bash
-   ./scripts/create-credentials-from-env.sh
-   ```
-
-5. Import workflows manually if needed:
-   ```bash
-   ./scripts/manual-import.sh
+   docker compose run --rm n8n-init
    ```
 
 ## Credentials Management
@@ -160,6 +159,44 @@ For detailed instructions, see [CREDENTIALS_GUIDE.md](CREDENTIALS_GUIDE.md)
 | `REDIS_PORT`        | `6379`     | Redis port               |
 | `MONGO_USERNAME`    | `admin`    | MongoDB username         |
 | `MONGO_PASSWORD`    | `password` | MongoDB password         |
+
+### n8n License (Optional)
+
+| Variable                         | Default | Description                             |
+| -------------------------------- | ------- | --------------------------------------- |
+| `N8N_LICENSE_ACTIVATION_KEY`     | (empty) | n8n license key for enterprise features |
+| `N8N_LICENSE_AUTO_RENEW_ENABLED` | `false` | Automatically renew license             |
+
+### Email Configuration (SMTP)
+
+| Variable          | Default                             | Description                 |
+| ----------------- | ----------------------------------- | --------------------------- |
+| `N8N_EMAIL_MODE`  | `smtp`                              | Email mode (smtp)           |
+| `N8N_SMTP_HOST`   | `mailhog`                           | SMTP server hostname        |
+| `N8N_SMTP_PORT`   | `1025`                              | SMTP server port            |
+| `N8N_SMTP_USER`   | (empty)                             | SMTP username (if required) |
+| `N8N_SMTP_PASS`   | (empty)                             | SMTP password (if required) |
+| `N8N_SMTP_SENDER` | `n8n Demo <noreply@n8n-demo.local>` | Email sender address        |
+| `N8N_SMTP_SSL`    | `false`                             | Use SSL/TLS for SMTP        |
+
+The demo uses **MailHog** as a local SMTP server that catches all emails for testing.
+
+- SMTP Server: `mailhog:1025` (no authentication required)
+- Web UI: http://localhost:8025 (view all captured emails)
+
+### Datadog Configuration
+
+| Variable     | Default         | Description                            |
+| ------------ | --------------- | -------------------------------------- |
+| `DD_API_KEY` | (required)      | Your Datadog API key                   |
+| `DD_SITE`    | `datadoghq.com` | Your Datadog site (e.g., datadoghq.eu) |
+
+The Datadog Agent is configured to:
+
+- Collect logs from all containers
+- Enable APM and profiling
+- Collect metrics via Autodiscovery
+- Monitor n8n workflow executions via Prometheus metrics
 
 ### Monitoring
 

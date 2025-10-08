@@ -8,7 +8,7 @@ Get your n8n demo environment up and running in minutes!
 
 - Docker and Docker Compose installed
 - 8GB RAM recommended
-- Ports available: 5678 (n8n), 5432 (PostgreSQL), 6379 (Redis), 27017 (MongoDB), 9200 (Elasticsearch), 9090 (Prometheus), 3000 (Grafana)
+- Ports available: 5678 (n8n), 1025 (SMTP), 8025 (MailHog UI), 5432 (PostgreSQL), 6379 (Redis), 27017 (MongoDB), 9200 (Elasticsearch), 9090 (Prometheus), 3000 (Grafana)
 
 ## One-Command Setup
 
@@ -19,7 +19,7 @@ chmod +x setup-demo.sh && ./setup-demo.sh
 That's it! The script will:
 
 1. Create `.env` file from template
-2. Start all services (n8n, PostgreSQL, Redis, MongoDB, Elasticsearch, Prometheus, Grafana)
+2. Start all services (n8n, PostgreSQL, Redis, MongoDB, Elasticsearch, Prometheus, Grafana, MailHog, Datadog Agent)
 3. Create database tables
 4. Create credentials from environment variables
 5. Import 6 demo workflows
@@ -60,10 +60,12 @@ Then create credentials:
 ### Services
 
 - **n8n** (localhost:5678) - Workflow automation platform
+- **MailHog** (localhost:8025) - Email testing (SMTP: 1025)
 - **PostgreSQL** (localhost:5432) - Primary database
 - **Redis** (localhost:6379) - Cache and queue
 - **MongoDB** (localhost:27017) - Document storage
 - **Elasticsearch** (localhost:9200) - Search and analytics
+- **Datadog Agent** - Monitoring and observability
 - **Prometheus** (localhost:9090) - Metrics collection
 - **Grafana** (localhost:3000) - Metrics visualization
 

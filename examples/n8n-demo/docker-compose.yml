@@ -23,15 +23,69 @@ services:
       # Redis for caching
       - QUEUE_BULL_REDIS_HOST=redis
       - QUEUE_BULL_REDIS_PORT=6379
+      # API configuration
+      - N8N_API_KEY=${N8N_API_KEY:-your-api-key-here}
+      # License (optional)
+      - N8N_LICENSE_ACTIVATION_KEY=${N8N_LICENSE_ACTIVATION_KEY:-}
+      - N8N_LICENSE_AUTO_RENEW_ENABLED=${N8N_LICENSE_AUTO_RENEW_ENABLED:-false}
+      # Email configuration
+      - N8N_EMAIL_MODE=${N8N_EMAIL_MODE:-smtp}
+      - N8N_SMTP_HOST=${N8N_SMTP_HOST:-mailhog}
+      - N8N_SMTP_PORT=${N8N_SMTP_PORT:-1025}
+      - N8N_SMTP_USER=${N8N_SMTP_USER:-}
+      - N8N_SMTP_PASS=${N8N_SMTP_PASS:-}
+      - N8N_SMTP_SENDER=${N8N_SMTP_SENDER:-n8n Demo <noreply@n8n-demo.local>}
+      - N8N_SMTP_SSL=${N8N_SMTP_SSL:-false}
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./workflows:/home/node/.n8n/workflows:ro
-      - ./credentials:/home/node/.n8n/credentials:ro
-      - ./scripts:/home/node/.n8n/scripts:ro
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_started
+      redis:
+        condition: service_started
+      n8n-init:
+        condition: service_completed_successfully
+
+  n8n-init:
+    build:
+      context: ./init-container
+      dockerfile: Dockerfile
+    container_name: n8n-init
+    environment:
+      # n8n connection
+      - N8N_HOST=n8n
+      - N8N_PORT=5678
+      - N8N_API_KEY=${N8N_API_KEY:-your-api-key-here}
+      # Owner user
+      - N8N_OWNER_EMAIL=${N8N_OWNER_EMAIL:-admin@example.com}
+      - N8N_OWNER_PASSWORD=${N8N_OWNER_PASSWORD:-admin}
+      - N8N_OWNER_FIRST_NAME=${N8N_OWNER_FIRST_NAME:-Admin}
+      - N8N_OWNER_LAST_NAME=${N8N_OWNER_LAST_NAME:-User}
+      # PostgreSQL connection
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=n8n
+      - POSTGRES_USER=n8n
+      - POSTGRES_PASSWORD=n8n
+      # API keys
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - NEWS_API_KEY=${NEWS_API_KEY:-}
+      - SLACK_OAUTH_TOKEN=${SLACK_OAUTH_TOKEN:-}
+      # Service connections
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+      - MONGODB_USER=admin
+      - MONGODB_PASSWORD=password
+      - MONGODB_DATABASE=n8n
+    volumes:
+      - ./workflows:/workflows:ro
     depends_on:
       - postgres
       - redis
+    restart: "no"
 
   postgres:
     image: postgres:15
@@ -86,6 +140,19 @@ services:
       - "--storage.tsdb.retention.time=200h"
       - "--web.enable-lifecycle"
     restart: unless-stopped
+    labels:
+      com.datadoghq.ad.check_names: '["openmetrics"]'
+      com.datadoghq.ad.init_configs: "[{}]"
+      com.datadoghq.ad.instances: |
+        [
+          {
+            "openmetrics_endpoint": "http://%%host%%:%%port%%/metrics",
+            "namespace": "n8n",
+            "metrics": [
+              {"n8n_workflow_executions": "n8n_workflow_executions"}
+            ]
+          }
+        ]
 
   grafana:
     image: grafana/grafana:latest
@@ -97,6 +164,61 @@ services:
     volumes:
       - grafana_data:/var/lib/grafana
     restart: unless-stopped
+
+  # MailHog - SMTP server for testing (catches all emails)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: n8n-mailhog
+    ports:
+      - "1025:1025" # SMTP server
+      - "8025:8025" # Web UI
+    restart: unless-stopped
+
+  # Datadog Agent
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:7
+    pid: "host"
+    volumes:
+      - /var/run/datadog:/var/run/datadog
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /:/host/root:ro
+      # - ./datadog/init.sh:/init.sh
+      # - ./datadog/datadog_prefect-1.0.0-py3-none-any.whl:/tmp/datadog_prefect-1.0.0-py3-none-any.whl
+      # - ./datadog/prefect.d:/etc/datadog-agent/conf.d/prefect.d
+    environment:
+      #  Agent configuration
+      DD_API_KEY: ${DD_API_KEY}
+      DD_SITE: ${DD_SITE}
+      DD_ENV: docker
+      DD_HOSTNAME: n8n-demo
+      HOSTNAME: n8n-demo
+      DD_HOSTNAME_TRUST_UTS_NAMESPACE: true
+
+      #  Logs configuration
+      DD_LOGS_ENABLED: true
+      DD_LOGS_INJECTION: true
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: true
+      DD_CONTAINER_EXCLUDE: "image:datadog/agent"
+
+      #  APM configuration
+      DD_APM_ENABLED: true
+      DD_PROFILING_ENABLED: true
+      DD_RUNTIME_METRICS_ENABLED: true
+      DD_APM_NON_LOCAL_TRAFFIC: true
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    healthcheck:
+      test: ["CMD", "agent", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 volumes:
   n8n_data:

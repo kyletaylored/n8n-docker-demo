@@ -29,7 +29,7 @@ chmod +x setup-demo.sh
 
 This gives you a running n8n instance with workflows generating data - perfect for building and testing a Datadog integration!
 
-📖 **See:** [n8n Demo Quick Start](../examples/n8n-demo/QUICK_START.md)
+**See:** [n8n Demo Quick Start](../examples/n8n-demo/QUICK_START.md)
 
 ### Path 2: Start with Integration Development
 
